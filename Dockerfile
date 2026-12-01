@@ -1,4 +1,10 @@
 ARG PHP_VERSION="8.5"
+ARG NODE_VERSION="26"
+
+#
+#
+#
+FROM node:${NODE_VERSION}-trixie-slim AS node
 
 #
 #
@@ -11,10 +17,14 @@ USER root
 RUN set -eux; \
   install-php-extensions bcmath gd intl pcntl sockets;
 
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
+
 RUN set -eux; \
-  apt-get update; \
-  apt-get install -y --no-install-recommends nodejs npm; \
-  rm -rf /var/lib/apt/lists/*;
+  ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm; \
+  ln -s ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx; \
+  node --version; \
+  npm --version;
 
 USER www-data
 
