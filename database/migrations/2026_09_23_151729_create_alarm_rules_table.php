@@ -29,6 +29,9 @@ return new class extends Migration
             $table->integer('trigger_after');
             $table->integer('clear_after')->default(0);
 
+            // Seconds the value may go back without resetting the count.
+            $table->integer('escape_tolerance')->default(0);
+
             // Seconds. Null falls back to config('alarms.max_reading_age').
             $table->integer('max_reading_age')->nullable();
 

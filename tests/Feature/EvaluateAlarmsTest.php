@@ -226,6 +226,7 @@ it('freezes the condition of the rule that judged', function () {
         'threshold' => 2.0,
         'trigger_after' => 0,
         'clear_after' => 120,
+        'escape_tolerance' => 45,
     ]);
 
     app(EvaluateAlarms::class)->handle([alarmReading($sensor, '2026-09-23 10:00:00+00', 1.0)]);
@@ -236,7 +237,25 @@ it('freezes the condition of the rule that judged', function () {
         ->direction->toBe(AlarmDirection::Low)
         ->threshold->toBe(2.0)
         ->trigger_after->toBe(0)
-        ->clear_after->toBe(120);
+        ->clear_after->toBe(120)
+        ->escape_tolerance->toBe(45);
+});
+
+it('dates the breach at the start of a count that crossed a tolerated escape', function () {
+    $sensor = Sensor::factory()->create();
+    watchSensor($sensor, ['trigger_after' => 600, 'escape_tolerance' => 30]);
+
+    app(EvaluateAlarms::class)->handle([
+        alarmReading($sensor, '2026-09-23 10:00:00+00', 9.0),
+        alarmReading($sensor, '2026-09-23 10:04:00+00', 7.0),
+        alarmReading($sensor, '2026-09-23 10:04:20+00', 9.0),
+        alarmReading($sensor, '2026-09-23 10:10:00+00', 9.0),
+    ]);
+
+    expect(AlarmPeriod::sole())
+        ->breached_at->toIso8601String()->toBe('2026-09-23T10:00:00+00:00')
+        ->started_at->toIso8601String()->toBe('2026-09-23T10:10:00+00:00')
+        ->escape_tolerance->toBe(30);
 });
 
 it('records no period for a monitor that never entered alarm', function () {

@@ -26,6 +26,7 @@ class AlarmRuleFactory extends Factory
             'threshold' => 8.0,
             'trigger_after' => 600,
             'clear_after' => 0,
+            'escape_tolerance' => 0,
         ];
     }
 }

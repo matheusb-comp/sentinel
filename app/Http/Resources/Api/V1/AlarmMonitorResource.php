@@ -11,7 +11,9 @@ class AlarmMonitorResource extends JsonResource
      * Transform the resource into an array.
      *
      * `pending_since` is what tells a value already on the wrong side from one
-     * that has been there long enough to alarm.
+     * that has been there long enough to alarm. `escaped_since` shows one that
+     * has gone back since; it changes only on a new reading, so it can outlive
+     * the tolerance.
      *
      * @return array<string, mixed>
      */
@@ -22,6 +24,7 @@ class AlarmMonitorResource extends JsonResource
             'status' => $this->status,
             'status_since' => $this->status_since?->format('c'),
             'pending_since' => $this->pending_since?->format('c'),
+            'escaped_since' => $this->escaped_since?->format('c'),
             'sensor' => new SensorResource($this->whenLoaded('sensor')),
         ];
     }

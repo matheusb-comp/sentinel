@@ -24,6 +24,9 @@ return new class extends Migration
             // Null when nothing is in flight.
             $table->timestampTz('pending_since')->nullable();
 
+            // When the value went back mid-transition, on the device clock.
+            $table->timestampTz('escaped_since')->nullable();
+
             // Readings up to here have been considered, never past our own clock.
             $table->timestampTz('evaluated_through')->nullable();
 

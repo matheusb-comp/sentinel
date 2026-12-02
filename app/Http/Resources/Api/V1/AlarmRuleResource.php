@@ -21,6 +21,7 @@ class AlarmRuleResource extends JsonResource
             'threshold' => $this->threshold,
             'trigger_after' => $this->trigger_after,
             'clear_after' => $this->clear_after,
+            'escape_tolerance' => $this->escape_tolerance,
             'max_reading_age' => $this->max_reading_age,
             'active' => $this->active,
         ];

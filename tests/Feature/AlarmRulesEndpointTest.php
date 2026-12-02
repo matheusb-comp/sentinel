@@ -24,6 +24,7 @@ it('creates a rule for the company in the path', function () {
         'threshold' => 8.5,
         'trigger_after' => 600,
         'clear_after' => 0,
+        'escape_tolerance' => 0,
         'max_reading_age' => null,
         'active' => true,
     ])
@@ -38,13 +39,15 @@ it('creates a rule with every setting given', function () {
         'label' => 'Freezer, norma interna',
         'direction' => 'low',
         'threshold' => -20,
-        'trigger_after' => 0,
+        'trigger_after' => 600,
         'clear_after' => 300,
+        'escape_tolerance' => 30,
         'max_reading_age' => 60,
         'active' => 0,
     ])->assertCreated()
         ->assertJsonPath('data.label', 'Freezer, norma interna')
         ->assertJsonPath('data.clear_after', 300)
+        ->assertJsonPath('data.escape_tolerance', 30)
         ->assertJsonPath('data.max_reading_age', 60)
         ->assertJsonPath('data.active', false);
 });
@@ -70,7 +73,65 @@ it('refuses a rule it could not evaluate', function (array $body, string $invali
     'reading age of zero' => [['max_reading_age' => 0], 'max_reading_age'],
     'active as text' => [['active' => 'yes'], 'active'],
     'label past the column' => [['label' => str_repeat('x', 256)], 'label'],
+    'tolerance as null' => [['escape_tolerance' => null], 'escape_tolerance'],
+    'negative tolerance' => [['escape_tolerance' => -1], 'escape_tolerance'],
+    'tolerance as text' => [['escape_tolerance' => 'brief'], 'escape_tolerance'],
+    'tolerance as long as the duration' => [['escape_tolerance' => 600], 'escape_tolerance'],
+    'tolerance as long as the recovery' => [['escape_tolerance' => 300, 'clear_after' => 300], 'escape_tolerance'],
+    'tolerance with no count to interrupt' => [['trigger_after' => 0, 'escape_tolerance' => 30], 'escape_tolerance'],
+    'tolerance past a duration sent as true' => [['trigger_after' => true, 'escape_tolerance' => 30], 'escape_tolerance'],
 ]);
+
+it('blames only the duration when it is missing', function () {
+    $company = actingAsMember();
+
+    $this->postJson("/api/v1/companies/{$company->slug}/alarm-rules", [
+        'direction' => 'high',
+        'threshold' => 8.0,
+        'escape_tolerance' => 30,
+    ])->assertUnprocessable()
+        ->assertJsonValidationErrors('trigger_after')
+        ->assertJsonMissingValidationErrors('escape_tolerance');
+});
+
+it('accepts a tolerance for the recovery of a rule that alarms at once', function () {
+    $company = actingAsMember();
+
+    $this->postJson("/api/v1/companies/{$company->slug}/alarm-rules", [
+        'direction' => 'high',
+        'threshold' => 8.0,
+        'trigger_after' => 0,
+        'clear_after' => 600,
+        'escape_tolerance' => 30,
+    ])->assertCreated()
+        ->assertJsonPath('data.trigger_after', 0)
+        ->assertJsonPath('data.escape_tolerance', 30);
+});
+
+it('accepts a tolerance of zero when there is no count to interrupt', function () {
+    $company = actingAsMember();
+
+    $this->postJson("/api/v1/companies/{$company->slug}/alarm-rules", [
+        'direction' => 'high',
+        'threshold' => 8.0,
+        'trigger_after' => 0,
+        'escape_tolerance' => 0,
+    ])->assertCreated()
+        ->assertJsonPath('data.escape_tolerance', 0);
+});
+
+it('accepts a tolerance when the recovery is instant', function () {
+    $company = actingAsMember();
+
+    $this->postJson("/api/v1/companies/{$company->slug}/alarm-rules", [
+        'direction' => 'high',
+        'threshold' => 8.0,
+        'trigger_after' => 600,
+        'escape_tolerance' => 30,
+    ])->assertCreated()
+        ->assertJsonPath('data.escape_tolerance', 30)
+        ->assertJsonPath('data.clear_after', 0);
+});
 
 it('lists the rules of the company, newest first', function () {
     $company = actingAsMember();

@@ -34,6 +34,7 @@ it('watches a sensor with a rule', function () {
         'status' => 'waiting',
         'status_since' => $monitor->status_since->format('c'),
         'pending_since' => null,
+        'escaped_since' => null,
         'sensor' => [
             'uuid' => $sensor->uuid,
             'key' => $sensor->key,
@@ -135,6 +136,8 @@ it('lists what a rule watches, with the status of each', function () {
         'alarm_rule_id' => $rule->id,
         'sensor_id' => sensorOf($company)->id,
         'status' => AlarmStatus::Alarm,
+        'pending_since' => '2026-09-23 10:30:00+00',
+        'escaped_since' => '2026-09-23 10:33:00+00',
     ]);
     AlarmMonitor::factory()->create(['sensor_id' => sensorOf($company)->id]);
 
@@ -142,7 +145,9 @@ it('lists what a rule watches, with the status of each', function () {
         ->assertOk()
         ->assertJsonCount(1, 'data')
         ->assertJsonPath('data.0.uuid', $watched->uuid)
-        ->assertJsonPath('data.0.status', 'alarm');
+        ->assertJsonPath('data.0.status', 'alarm')
+        ->assertJsonPath('data.0.pending_since', '2026-09-23T10:30:00+00:00')
+        ->assertJsonPath('data.0.escaped_since', '2026-09-23T10:33:00+00:00');
 });
 
 it('paginates what a rule watches', function () {

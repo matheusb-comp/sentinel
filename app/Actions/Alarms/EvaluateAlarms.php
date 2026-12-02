@@ -125,6 +125,7 @@ class EvaluateAlarms
             'threshold' => $rule->threshold,
             'trigger_after' => $rule->trigger_after,
             'clear_after' => $rule->clear_after,
+            'escape_tolerance' => $rule->escape_tolerance,
         ]);
 
         // Taken from the rule rather than left to the tenancy trait, so a caller

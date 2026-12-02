@@ -73,6 +73,7 @@ class CloseAlarmPeriods
                 'status' => AlarmStatus::Waiting,
                 'status_since' => now(),
                 'pending_since' => null,
+                'escaped_since' => null,
                 'next_check_at' => null,
             ]);
         }

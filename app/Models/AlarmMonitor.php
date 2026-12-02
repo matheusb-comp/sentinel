@@ -17,11 +17,11 @@ use Stancl\Tenancy\Database\Concerns\BelongsToPrimaryModel;
  * One sensor watched against one rule, and where that watch stands.
  *
  * The row is overwritten for as long as the watch exists: a cursor, not a log.
- * `pending_since` is the only mark of a transition in flight, and it reads the
- * same in both directions — the value is on the side opposite the status, and
- * has been since that instant.
+ * `pending_since` marks a transition in flight, in either direction: when the
+ * value crossed to the side opposite the status. `escaped_since` marks when it
+ * went back during that transition without resetting the count.
  */
-#[Fillable(['alarm_rule_id', 'sensor_id', 'status', 'status_since', 'pending_since', 'evaluated_through', 'next_check_at'])]
+#[Fillable(['alarm_rule_id', 'sensor_id', 'status', 'status_since', 'pending_since', 'escaped_since', 'evaluated_through', 'next_check_at'])]
 #[Hidden(['id', 'alarm_rule_id', 'sensor_id'])]
 class AlarmMonitor extends Model
 {
@@ -62,6 +62,7 @@ class AlarmMonitor extends Model
             ...parent::getDates(),
             'status_since',
             'pending_since',
+            'escaped_since',
             'evaluated_through',
             'next_check_at',
         ];

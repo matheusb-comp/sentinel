@@ -72,4 +72,4 @@ including when the role already exists.
 Never put the numeric tenant key in a URL or a serialized response. The public
 identifier is `companies.slug`.
 
-Verified 2026-08-10, see docs/superpowers/specs/2026-08-10-tenancy-foundation-design.md (D2, D13).
+Verified 2026-08-10.

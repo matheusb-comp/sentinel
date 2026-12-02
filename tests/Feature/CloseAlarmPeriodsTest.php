@@ -122,13 +122,18 @@ it('closes the periods of every sensor of an archived device', function () {
 it('sends the monitor of an archived sensor back to waiting', function () {
     ['device' => $device] = registerDevice(['temp']);
     $monitor = watchInAlarm($device->company, $device->sensors()->sole());
-    $monitor->update(['pending_since' => now()->subMinute(), 'next_check_at' => now()->addMinute()]);
+    $monitor->update([
+        'pending_since' => now()->subMinute(),
+        'escaped_since' => now()->subSeconds(10),
+        'next_check_at' => now()->addMinute(),
+    ]);
 
     app(SyncDeviceSensors::class)->handle($device, []);
 
     expect($monitor->refresh())
         ->status->toBe(AlarmStatus::Waiting)
         ->pending_since->toBeNull()
+        ->escaped_since->toBeNull()
         ->next_check_at->toBeNull()
         ->evaluated_through->not->toBeNull();
 });

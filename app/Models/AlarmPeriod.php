@@ -40,6 +40,7 @@ use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
     'threshold',
     'trigger_after',
     'clear_after',
+    'escape_tolerance',
 ])]
 #[Hidden(['id', 'company_id', 'sensor_id', 'alarm_monitor_id'])]
 class AlarmPeriod extends Model
@@ -54,7 +55,7 @@ class AlarmPeriod extends Model
      * at ours when it comes from a monitor's cursor and on the device's when it
      * comes from a transition. A device running ahead of us closes the period
      * backwards either way, and a reading older than the start is one the cursor
-     * no longer filters (ALM-D11).
+     * no longer filters.
      */
     public function endAt(?CarbonInterface $at, AlarmEndReason $reason): void
     {
@@ -105,6 +106,7 @@ class AlarmPeriod extends Model
             'threshold' => 'float',
             'trigger_after' => 'integer',
             'clear_after' => 'integer',
+            'escape_tolerance' => 'integer',
         ];
     }
 }

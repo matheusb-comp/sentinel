@@ -36,6 +36,7 @@ class AlarmPeriodFactory extends Factory
             'threshold' => 8.0,
             'trigger_after' => 600,
             'clear_after' => 0,
+            'escape_tolerance' => 0,
         ];
     }
 
@@ -56,6 +57,7 @@ class AlarmPeriodFactory extends Factory
             'threshold' => $rule->threshold,
             'trigger_after' => $rule->trigger_after,
             'clear_after' => $rule->clear_after,
+            'escape_tolerance' => $rule->escape_tolerance,
         ]);
     }
 

@@ -38,6 +38,7 @@ return new class extends Migration
             $table->double('threshold')->nullable();
             $table->integer('trigger_after');
             $table->integer('clear_after');
+            $table->integer('escape_tolerance');
 
             $table->timestampsTz();
 
